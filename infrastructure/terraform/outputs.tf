@@ -3,14 +3,20 @@ output "vpc_id" {
   value       = aws_vpc.main.id
 }
 
-output "subnets" {
-  description = "IDs of all created Subnets"
+output "public_subnet_ids" {
+  description = "IDs of all public subnets"
 
-  value = {
+  value = [
     for key, subnet in aws_subnet.main :
-    key => {
-      name   = subnet.id
-      subnet = subnet.cidr_block
-    }
-  }
+    subnet.id if startswith(key, "public_")
+  ]
+}
+
+output "private_subnet_ids" {
+  description = "IDs of all private subnets"
+
+  value = [
+    for key, subnet in aws_subnet.main :
+    subnet.id if startswith(key, "private_")
+  ]
 }
